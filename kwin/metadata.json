@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "Refracts, blurs and lights the background behind semi-transparent windows. Use it instead of Blur.",
+        "EnabledByDefault": false,
+        "License": "GPL",
+        "Name": "Liquid Glass"
+    }
+}

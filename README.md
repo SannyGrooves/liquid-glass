@@ -49,6 +49,49 @@ More: [Quick Settings as one sheet](assets/qs-adwaita-whole.png), [application w
 [Kiwi Menu](https://github.com/kem-a/kiwi-menu) by kem-a; Liquid Glass only provides the glass).
 
 
+## NixOS and KDE Plasma
+
+This fork adds a version for **KDE Plasma 6 on NixOS**. The GNOME extension cannot run there, because it draws through GNOME Shell. [`kwin/`](kwin) has the same lens and edge light as an effect for KWin, Plasma's window manager.
+
+![Liquid Glass on KDE Plasma: start menu, terminal and panel, strength "standard"](assets/kde-plasma.png)
+
+In a system flake:
+
+```nix
+{
+  inputs.liquid-glass.url = "github:SannyGrooves/liquid-glass";
+  inputs.liquid-glass.inputs.nixpkgs.follows = "nixpkgs";
+
+  # in the modules of your nixosSystem:
+  #   inputs.liquid-glass.nixosModules.default
+  #   { programs.liquid-glass.enable = true; }
+}
+```
+
+Without flakes, import `nix/module.nix`. Log out and in after the first build.
+
+| Option of `programs.liquid-glass` | Default | Values |
+|---|---|---|
+| `enable` | `false` | |
+| `strength` | `"standard"` | `"subtle"`, `"standard"`, `"strong"`; sets the four below |
+| `refraction` | 160 | 0 to 300: how far the edge bends what is behind it |
+| `rimLight` | 200 | 0 to 300: light along the edge |
+| `blur` | 3 | 1 to 15, on the scale of KWin's own blur |
+| `opacity` | 50 | 20 to 85: how much panels, popups and menus cover, in percent |
+
+- **What becomes glass:** panels, the application launcher, popups, notifications, menus, and any window that asks KWin for blur, such as a see-through Konsole.
+- **It replaces KWin's blur**, which the module turns off. It starts from that effect's code, so the two would do the same work twice.
+- **KWin 6.8 or later is required.** The module compiles the effect against your system's KWin, as KWin refuses plug-ins built for another version. The flake's lock file has the version it was built with.
+- **Without a graphics driver** (most virtual machines) or on a very old graphics chip the effect does not start; KWin's own blur is off by default on the same hardware. Panels then look like normal Breeze.
+- **Not in this version:** the clock, widgets, launcher, glass icons and growing menus. They belong to GNOME Shell.
+
+What makes it cheaper than a direct copy of the GNOME shader: the lens depends only on the distance to the edge, so it is worked out once and not for every pixel; the flat middle of a panel skips the lens; two blur steps are used where KWin's default uses four; and grain is added in the last pass, not in a pass of its own.
+
+The GNOME extension is packaged too, unchanged: `packages.<system>.gnome-extension`. Add it to `environment.systemPackages` and turn it on in the Extensions app.
+
+The effect in `kwin/` is GPL-2.0-or-later, as KWin's blur is; see [License](#license).
+
+
 ## Installation (GNOME Extension)
 
 Liquid Glass supports **GNOME Shell 46 to 51** (for example Ubuntu 24.04 LTS, Debian 13 and current Fedora releases). It is developed and used daily on GNOME 50; the other versions are tested in containers.
@@ -183,3 +226,5 @@ A significant part of this codebase was written with the help of AI coding assis
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The KWin effect in [`kwin/`](kwin) is based on KWin's blur effect and is GPL-2.0-or-later ([text](kwin/LICENSES/GPL-2.0-or-later.txt)); its lens and light come from this project under MIT. The Plasma style that `nix/plasma-theme.nix` makes is a changed copy of KDE's Breeze style, LGPL-2.1-or-later.
